@@ -60,6 +60,26 @@ function _load_fzf_bindings() {
 
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 
+# Tab accepts the next word of a shown autosuggestion and otherwise runs
+# whatever Tab was bound to (fzf-completion or expand-or-complete); Shift-Tab
+# always runs that completion. Call after the fzf bindings load.
+function _bind_tab_accept() {
+  _tab_complete_widget=${${(z)$(bindkey '^I')}[2]}
+  function _autosuggest_accept_or_complete() {
+    if [[ -n $POSTDISPLAY ]]; then
+      # autosuggestions treats forward-word as a partial accept.
+      zle forward-word
+    else
+      zle $_tab_complete_widget
+    fi
+  }
+  zle -N _autosuggest_accept_or_complete
+  # autosuggestions clears POSTDISPLAY before running widgets it wraps.
+  ZSH_AUTOSUGGEST_IGNORE_WIDGETS+=(_autosuggest_accept_or_complete)
+  bindkey '^I' _autosuggest_accept_or_complete
+  bindkey '^[[Z' $_tab_complete_widget
+}
+
 if [[ -r "$HOME/.local/share/zinit/zinit.zsh" ]]; then
   # Skip zinit's zi/zini/zpl/zplg shorthand aliases.
   typeset -gA ZINIT
@@ -91,6 +111,7 @@ if [[ -r "$HOME/.local/share/zinit/zinit.zsh" ]]; then
     bindkey '^[OA' history-substring-search-up
     bindkey '^[OB' history-substring-search-down
     _load_fzf_bindings
+    _bind_tab_accept
   }
 
   function zvm_after_lazy_keybindings() {
@@ -116,6 +137,7 @@ else
     [[ -r "/usr/share/$plugin/$plugin.zsh" ]] && source "/usr/share/$plugin/$plugin.zsh"
   done
   unset plugin
+  (( $+widgets[autosuggest-accept] )) && _bind_tab_accept
 fi
 
 function _wrapped_tmux() {
