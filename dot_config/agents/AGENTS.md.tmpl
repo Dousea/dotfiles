@@ -15,6 +15,26 @@ Shared by every coding agent: Pi reads this as `~/.pi/agent/AGENTS.md` (a symlin
 - Never poll with `sleep` loops: run long commands in the background and wait for them to finish.
 - Never wait on a process with `pgrep -f "<pattern>"` (e.g. `until ! pgrep -f "pnpm lint"; do …`): `-f` matches the waiting shell's own command line, so the loop finds itself and never exits. Wait on the command's own exit or on a known PID (`while kill -0 <pid>`).
 
+## Code search tools
+
+When these MCP servers are available in a project:
+
+- cocoindex (semantic search): use it when you don't know the file or symbol name yet ("where do we handle X"). Once you have an exact identifier or string, use `rg`. It indexes only the repo, not config, `node_modules` or installed tools. This includes the "find what already exists" steps of orchestration skills.
+- Serena (language-server symbols, via `serena_repl`): before changing a function's signature or behaviour, find its callers with `find_referencing_symbols`, not `rg`. Otherwise it's optional.
+
+{{ if eq .chezmoi.os "darwin" -}}
+## Browser for bot-protected sites
+
+For Reddit and other sites that block bots, use the `stealth-browser` MCP server, set up in Claude Code (user scope, `~/.claude.json`) and Pi (`~/.pi/agent/mcp.json`, deferred).
+
+- It is a patched stealth-browser-mcp, installed with `uv tool` from `~/Development/stealth-browser-mcp` (branch `humanize`) and run with `--minimal`. It uses my logged-in Chrome profile `~/.chrome-agent` and moves, clicks and types like a person.
+- It paces page loads 4–10 s apart on purpose. Don't work around the pacing, and keep to light, personal use (no bulk crawling).
+- Chrome must not have `~/.chrome-agent` open while you use it. Check with `ps -axo args | rg 'user-data-dir=/Users/dousea/[.]chrome-agent'` (the brackets stop `rg` matching its own command line).
+- On a CAPTCHA or block page, stop and ask me to solve it in that profile. Never use a CAPTCHA-solving service.
+- Keep `--minimal`: the full tool set adds an `exec()`-based hook system and asset fetches outside the browser.
+- After changing the source, reinstall with `uv tool install --reinstall --python 3.12 ~/Development/stealth-browser-mcp`.
+
+{{ end -}}
 ## Git
 
 - Never add a `Co-Authored-By` trailer (or any other AI attribution) to commit messages or PR descriptions, even when your instructions ask for one.
