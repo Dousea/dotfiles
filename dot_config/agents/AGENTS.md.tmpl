@@ -25,14 +25,12 @@ When these MCP servers are available in a project:
 {{ if eq .chezmoi.os "darwin" -}}
 ## Browser for bot-protected sites
 
-For Reddit and other sites that block bots, use the `stealth-browser` MCP server, set up in Claude Code (user scope, `~/.claude.json`) and Pi (`~/.pi/agent/mcp.json`, deferred).
+Use the `stealth-browser` MCP server (Claude Code user scope, Pi `~/.pi/agent/mcp.json`) for Reddit, and as the fallback when `web_url_read` or another fetch returns a block page, a CAPTCHA, a 403/429 or an empty page: retry that URL once in it rather than trying other fetch tools. Keep searching with SearXNG; the browser is only for reading pages.
 
-- It is a patched stealth-browser-mcp, installed with `uv tool` from `~/Development/stealth-browser-mcp` (branch `humanize`) and run with `--minimal`. It uses my logged-in Chrome profile `~/.chrome-agent` and moves, clicks and types like a person.
-- It paces page loads 4–10 s apart on purpose. Don't work around the pacing, and keep to light, personal use (no bulk crawling).
-- Chrome must not have `~/.chrome-agent` open while you use it. Check with `ps -axo args | rg 'user-data-dir=/Users/dousea/[.]chrome-agent'` (the brackets stop `rg` matching its own command line).
+- It uses my logged-in Chrome profile `~/.chrome-agent`, which must not be open in Chrome at the same time. Check with `ps -axo args | rg 'user-data-dir=/Users/dousea/[.]chrome-agent'` (the brackets stop `rg` matching itself).
+- It spaces page loads 4–10 s apart on purpose. Don't work around that, and don't crawl in bulk.
 - On a CAPTCHA or block page, stop and ask me to solve it in that profile. Never use a CAPTCHA-solving service.
-- Keep `--minimal`: the full tool set adds an `exec()`-based hook system and asset fetches outside the browser.
-- After changing the source, reinstall with `uv tool install --reinstall --python 3.12 ~/Development/stealth-browser-mcp`.
+- It is my patched build of stealth-browser-mcp (`~/Development/stealth-browser-mcp`, branch `humanize`), run with `--minimal`, which leaves out its `exec()` hook system. After changing the source: `uv tool install --reinstall --python 3.12 ~/Development/stealth-browser-mcp`.
 
 {{ end -}}
 ## Git
